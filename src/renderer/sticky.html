@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Sticky Todo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="sticky.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="seg" id="tabs">
+      <button data-tab="tasks">Tasks</button>
+      <button data-tab="study">Study</button>
+      <button data-tab="notes">Notes</button>
+    </div>
+    <div class="spacer"></div>
+    <button id="timerPill" class="pill hidden" title="Open Study"></button>
+    <button id="pinBtn" class="icon"></button>
+    <button id="hideBtn" class="icon" title="Hide (bring back from the tray icon)"></button>
+  </header>
+
+  <!-- Tasks -->
+  <section id="tab-tasks" class="tab">
+    <div class="daynav">
+      <button class="icon" id="prevDay" title="Previous day"></button>
+      <div class="daylabel">
+        <button id="dayLabel" title="Pick a date"></button>
+        <input type="date" id="dayPicker" tabindex="-1">
+      </div>
+      <button class="link hidden" id="todayBtn">Today</button>
+      <button class="icon" id="nextDay" title="Next day"></button>
+    </div>
+    <div class="scroll" id="taskList"></div>
+    <div class="footer" id="taskFooter"></div>
+    <div class="addbar">
+      <div class="row">
+        <span class="plus" id="plusIcon"></span>
+        <input id="newTask" autocomplete="off">
+        <button class="icon sm" id="addBell" title="Add a reminder time"></button>
+      </div>
+      <div class="row hidden" id="addReminderRow">
+        <span>Remind at</span><input type="time" id="addTime">
+      </div>
+    </div>
+  </section>
+
+  <!-- Study -->
+  <section id="tab-study" class="tab hidden">
+    <div class="scroll">
+      <div class="study">
+        <div class="phases" id="phases">
+          <button data-phase="focus">Focus</button>
+          <button data-phase="shortBreak">Break</button>
+          <button data-phase="longBreak">Long break</button>
+        </div>
+        <div class="ring" id="ring" title="Click to start / pause">
+          <svg viewBox="0 0 160 160">
+            <circle class="track" cx="80" cy="80" r="72" fill="none" stroke-width="8"/>
+            <circle class="prog" id="ringProg" cx="80" cy="80" r="72" fill="none" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-text">
+            <div class="clock" id="clock">25:00</div>
+            <div class="status" id="status"></div>
+            <div class="dots" id="dots"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="icon" id="stopBtn" title="Stop (logs focus time so far if ≥ 1 min)"></button>
+          <button class="start-btn" id="startBtn"></button>
+          <button class="icon" id="skipBtn" title="Skip to next phase"></button>
+        </div>
+        <div>
+          <div class="field">
+            <label>Subject</label>
+            <div class="selectwrap"><span class="dot" id="subjectDot"></span><select id="subjectSel"></select></div>
+          </div>
+          <div class="new-subject hidden" id="newSubjectRow" style="margin-top:6px">
+            <input class="text-input" id="newSubject" placeholder="e.g. Physics">
+            <button class="btn primary" id="addSubjectBtn">Add</button>
+          </div>
+          <div class="field" style="margin-top:6px">
+            <label>Task</label>
+            <div class="selectwrap"><span id="linkIcon"></span><select id="taskSel"></select></div>
+          </div>
+        </div>
+        <div id="finished"></div>
+        <div class="card today" id="todayCard"></div>
+      </div>
+    </div>
+    <div class="bottombar">
+      <button class="link" id="openLog"><span id="calIcon"></span>Study log</button>
+      <button class="icon" id="settingsBtn" title="Timer settings"></button>
+    </div>
+    <div class="panel hidden" id="settingsPanel"></div>
+  </section>
+
+  <!-- Notes -->
+  <section id="tab-notes" class="tab hidden">
+    <textarea id="notes" placeholder="Jot down reminders, ideas, anything…"></textarea>
+  </section>
+</div>
+<script src="../shared/days.js"></script>
+<script src="common.js"></script>
+<script src="sticky.js"></script>
+</body>
+</html>

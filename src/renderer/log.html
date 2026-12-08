@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Study Log</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="log.css">
+</head>
+<body>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="cols">
+    <div class="col-left">
+      <div class="card" id="calendar"></div>
+      <div class="card" id="breakdown"></div>
+    </div>
+    <div class="col-right">
+      <div class="card" id="dayDetail"></div>
+      <div class="card" id="week"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal hidden" id="manual">
+  <div class="modal-box">
+    <div class="modal-title">Log study time</div>
+    <div class="form">
+      <label>Subject</label><select id="mSubject" class="text-input"></select>
+      <label>Started at</label><input id="mTime" type="time" class="text-input">
+      <label>Duration</label><div id="mDuration"></div>
+      <label>Note</label><input id="mNote" class="text-input" placeholder="Optional">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="mCancel">Cancel</button>
+      <button class="btn primary" id="mAdd">Add</button>
+    </div>
+  </div>
+</div>
+<script src="../shared/days.js"></script>
+<script src="common.js"></script>
+<script src="log.js"></script>
+</body>
+</html>

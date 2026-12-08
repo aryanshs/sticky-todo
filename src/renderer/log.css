@@ -1,0 +1,72 @@
+body { overflow: auto; }
+main { padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 780px; }
+.card { padding: 12px; border-radius: 10px; }
+.card-title { font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.stat .label { display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--ink-2); }
+.stat .label svg { width: 12px; height: 12px; }
+.stat .value { font: 600 20px ui-rounded, system-ui, sans-serif; margin-top: 4px; }
+
+.cols { display: grid; grid-template-columns: 360px 1fr; gap: 14px; align-items: start; }
+.col-left, .col-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* calendar */
+.cal-head { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.cal-head .month { flex: 1; font: 600 14px ui-rounded, system-ui, sans-serif; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-grid .wd { text-align: center; font-size: 10px; font-weight: 500; color: var(--ink-3); }
+.cell {
+  height: 40px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 11px; background: var(--paper); border: 1px solid transparent; cursor: pointer;
+}
+.cell small { font-size: 8.5px; font-weight: 500; opacity: .8; }
+.cell.today { border-color: var(--accent); font-weight: 700; }
+.cell.selected { border: 2px solid var(--ink-2); }
+.cell.blank { background: none; cursor: default; }
+.legend { display: flex; justify-content: flex-end; gap: 4px; align-items: center; font-size: 9px; color: var(--ink-3); margin-top: 8px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* breakdown */
+.brow { display: grid; grid-template-columns: 100px 1fr 56px; gap: 8px; align-items: center; font-size: 12px; margin-top: 6px; }
+.brow .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brow .track { height: 8px; }
+.brow .fill { height: 8px; border-radius: 4px; min-width: 4px; }
+.brow .amt { text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* day detail */
+.day-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+.day-head .date { font: 600 14px ui-rounded, system-ui, sans-serif; }
+.sessions { max-height: 220px; overflow-y: auto; }
+.session { display: flex; gap: 8px; padding: 6px; border-radius: 6px; align-items: flex-start; }
+.session:hover { background: var(--paper); }
+.session .stripe { width: 4px; align-self: stretch; border-radius: 2px; flex: none; }
+.session .info { flex: 1; min-width: 0; }
+.session .line1 { display: flex; gap: 8px; align-items: baseline; }
+.session .line1 b { font-size: 12px; }
+.session .line1 .when { font-size: 11px; color: var(--ink-2); }
+.session .line1 .early { font-size: 10px; color: var(--ink-3); }
+.session .line1 .dur { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+.session .task, .session .note { font-size: 11px; color: var(--ink-2); margin-top: 2px; display: flex; gap: 4px; align-items: center; }
+.session .task svg { width: 10px; height: 10px; }
+.session .note { color: var(--ink); opacity: .75; }
+.session .tools { display: none; }
+.session:hover .tools { display: flex; }
+.session input { margin-top: 4px; font-size: 11px; }
+
+/* chart */
+.chart svg { width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 10px; }
+.chart .grid { stroke: var(--line); }
+.chart .goal { stroke: var(--ink-3); stroke-dasharray: 4 3; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; margin-top: 6px; }
+.chart-legend span { display: inline-flex; gap: 5px; align-items: center; }
+.chart-legend i { width: 8px; height: 8px; border-radius: 50%; }
+
+/* modal */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; }
+.modal-box { background: var(--paper); border-radius: 12px; padding: 18px; width: 320px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.modal-title { font: 600 14px ui-rounded, system-ui, sans-serif; margin-bottom: 12px; }
+.form { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: center; font-size: 12px; }
+.form label { color: var(--ink-2); text-align: right; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

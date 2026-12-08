@@ -1,0 +1,66 @@
+{
+  "name": "sticky-todo",
+  "productName": "Sticky Todo",
+  "version": "1.0.0",
+  "description": "A sticky-note to-do list, notes pad and Pomodoro study timer for your desktop.",
+  "main": "src/main/main.js",
+  "private": true,
+  "author": {
+    "name": "Sticky Todo"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "io.github.stickytodo.app",
+    "productName": "Sticky Todo",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Sticky-Todo-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Sticky-Todo-Portable-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "executableName": "sticky-todo",
+      "icon": "build/icon.png",
+      "maintainer": "Sticky Todo <sticky-todo@users.noreply.github.com>",
+      "artifactName": "Sticky-Todo-${version}-${arch}.${ext}",
+      "syncDesktopName": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://github.com/aryanshs/sticky-todo",
+  "desktopName": "sticky-todo.desktop",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aryanshs/sticky-todo.git"
+  }
+}

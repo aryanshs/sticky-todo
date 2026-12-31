@@ -137,3 +137,8 @@ header button, header .seg { -webkit-app-region: no-drag; }
 .panel label.check { display: flex; gap: 8px; align-items: center; }
 .panel input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; margin: 0; }
 #tab-study { position: relative; }
+
+.sync-wrap { display:flex; flex-direction:column; gap:6px; }
+.sync-row { display:flex; gap:6px; flex-wrap:wrap; }
+.sync-row .btn { padding:4px 8px; font-size:11px; }
+.sync-status { font-size:11px; min-height: 16px; word-break: break-word; }

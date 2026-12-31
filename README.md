@@ -60,9 +60,26 @@ button minimises the sticky to your taskbar.
 - **– button:** hides the sticky. Bring it back from the tray icon (bottom-right on Windows,
   top bar on Linux).
 
-Your data is stored only on your computer:
+Your data is stored only on your computer by default:
 - Windows: `%APPDATA%\Sticky Todo\data.json`
 - Linux: `~/.config/Sticky Todo/data.json`
+
+### Sync study logs to the Study Tracker heatmap (optional)
+
+Sticky Todo can act as a front end for the self-hosted **Study Tracker** (`~/study-tracker`, port 8099):
+
+1. In Sticky Todo, open the **Study** tab → gear icon → **Study Tracker (heatmap)**.
+2. Set the server URL (e.g. `http://datascience-box.taild8e2dd.ts.net:8099`) and your personal API key (your own key, or the bootstrap `STUDY_KEY` from `~/study-tracker/.env`). Each key has its own private heatmap.
+3. Click **Connect**. Finished focus sessions, manual logs, note edits, and deletions now sync to the server and appear on the GitHub-style activity heatmap.
+4. Use **Heatmap ↗** in the same panel (or Study Log) to open the dashboard.
+
+Sync is idempotent (client-generated session IDs) and also pulls sessions logged on the website/CLI/Wear OS into the desktop Study Log. Tasks and notes stay local.
+
+---
+
+## Attribution
+
+Portions of the Study Tracker sync and Wear OS companion were implemented with assistance from [OpenCode](https://opencode.ai) (AI coding agent, Big Pickle model), directed and reviewed by the contributor. Generated/assisted commits should include a `Co-authored-by: OpenCode <opencode@opencode.ai>` trailer.
 
 ---
 

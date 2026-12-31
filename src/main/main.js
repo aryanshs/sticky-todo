@@ -1,5 +1,5 @@
 const {
-  app, BrowserWindow, Tray, Menu, ipcMain, Notification, nativeImage, nativeTheme, screen,
+  app, BrowserWindow, Tray, Menu, ipcMain, Notification, nativeImage, nativeTheme, screen, shell,
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -7,6 +7,7 @@ const os = require('os');
 const { randomUUID } = require('crypto');
 const Store = require('./store');
 const StudyTimer = require('./timer');
+const Sync = require('./sync');
 const D = require('../shared/days');
 
 const APP_ID = 'io.github.stickytodo.app';
@@ -23,6 +24,7 @@ app.setAppUserModelId(APP_ID); // needed for notifications on Windows
 
 let store;
 let timer;
+let sync = null;
 let sticky = null;
 let logWin = null;
 let tray = null;
@@ -52,7 +54,7 @@ function publish() {
 const findTask = (id) => store.data.tasks.find((t) => t.id === id);
 
 const actions = {
-  getState: () => ({ data: store.data, timer: timer.snapshot(), platform: process.platform }),
+  getState: () => ({ data: store.data, timer: timer.snapshot(), platform: process.platform, sync: sync ? sync.status() : null }),
 
   addTask({ title, day, time }) {
     title = (title || '').trim();
@@ -115,13 +117,15 @@ const actions = {
 
   timer({ cmd, arg }) { timer.command(cmd, arg); },
 
-  setSessionNote({ id, note }) {
+  async setSessionNote({ id, note }) {
     const s = store.data.sessions.find((x) => x.id === id);
     if (s) s.note = (note || '').trim();
     if (timer.justFinished && timer.justFinished.id === id) timer.justFinished.note = s ? s.note : '';
+    if (sync && sync.enabled) sync.patchNote(id, s ? s.note : '').then(() => sync.schedulePush(0)).catch(() => sync.schedulePush(5000));
   },
-  deleteSession(id) {
+  async deleteSession(id) {
     store.data.sessions = store.data.sessions.filter((s) => s.id !== id);
+    if (sync && sync.enabled) sync.deleteRemote(id).catch(() => {});
   },
   logManual({ subjectId, day, time, minutes, note }) {
     const start = D.combine(day, time);
@@ -129,18 +133,50 @@ const actions = {
       id: randomUUID(), subjectId: subjectId || null, start, end: start + minutes * 60000,
       seconds: minutes * 60, note: (note || '').trim(), completed: true, taskTitle: null,
     });
+    if (sync) sync.schedulePush();
   },
 
   openLog() { openLog(); },
   hideSticky() { hideSticky(); },
+
+  // Study Tracker backend sync
+  syncStatus() { return sync ? sync.status() : { connected: false }; },
+  async syncNow() {
+    if (!sync) return { ok: false, error: 'no_sync' };
+    const r = await sync.sync();
+    publish();
+    return r;
+  },
+  async syncConnect(arg) {
+    if (!sync) throw new Error('no_sync');
+    const info = await sync.connect(arg || {});
+    const r = await sync.sync();
+    publish();
+    return { ok: true, config: info, sync: r, status: sync.status() };
+  },
+  async syncLogout() {
+    if (!sync) return { ok: true };
+    sync.disconnect();
+    publish();
+    return { ok: true, status: sync.status() };
+  },
+  async syncOpenDashboard() {
+    if (!sync) return { ok: false };
+    await shell.openExternal(sync.status().dashboardUrl);
+    return { ok: true };
+  },
 };
 
-ipcMain.handle('act', (_e, name, arg) => {
+ipcMain.handle('act', async (_e, name, arg) => {
   const fn = actions[name];
   if (!fn) return null;
-  const result = fn(arg);
-  if (name !== 'getState') publish();
-  return result;
+  try {
+    const result = await fn(arg);
+    if (name !== 'getState') publish();
+    return result;
+  } catch (e) {
+    return { error: e.message || String(e), status: e.status || null };
+  }
 });
 
 // ---------------------------------------------------------------- task context menu
@@ -358,6 +394,7 @@ function updateTrayTooltip() {
 app.whenReady().then(() => {
   store = new Store(app.getPath('userData'));
   timer = new StudyTimer(store);
+  sync = new Sync(store, { onChange: () => publish() });
 
   timer.on('tick', () => { send('timer', timer.snapshot()); updateTrayTooltip(); });
   timer.on('change', () => { publish(); updateTrayMenu(); updateTrayTooltip(); });
@@ -368,6 +405,7 @@ app.whenReady().then(() => {
       notify("Break's over", `Ready for another ${store.data.settings.focusMinutes}-minute focus session?`, 'breakEnd');
     }
   });
+  timer.on('logged', () => { if (sync) sync.schedulePush(); });
 
   // Turn on "Open at Login" the first time the installed app runs.
   if (app.isPackaged && store.data.settings.openAtLogin === undefined) setOpenAtLogin(true);

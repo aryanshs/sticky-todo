@@ -463,11 +463,66 @@ const steps = {};
   p.append(document.createElement('hr'));
   heading('Goal');
   addStep({ key: 'dailyGoalMinutes', label: 'Daily study goal', min: 15, max: 720, step: 15, fmt: (v) => Days.duration(v * 60) });
+
+  // Study Tracker backend
+  p.append(document.createElement('hr'));
+  heading('Study Tracker (heatmap)');
+  const syncWrap = document.createElement('div');
+  syncWrap.className = 'sync-wrap';
+  syncWrap.innerHTML = `
+    <input class="text-input" id="syncUrl" placeholder="http://<server>:8099">
+    <input class="text-input" id="syncKey" placeholder="API key (STUDY_KEY on server)" type="password" autocomplete="off">
+    <div class="sync-row">
+      <button class="btn" id="syncConnect">Connect</button>
+      <button class="btn" id="syncNow">Sync now</button>
+      <button class="btn" id="syncHeatmap">Heatmap ↗</button>
+      <button class="btn" id="syncLogout">Disconnect</button>
+    </div>
+    <div class="sync-status faint" id="syncStatus"></div>
+  `;
+  p.append(syncWrap);
+  const syncMsg = (msg, bad) => { const el = $('#syncStatus'); if (el) { el.textContent = msg; el.style.color = bad ? 'var(--warn)' : ''; } };
+  const syncArgs = () => ({
+    serverUrl: $('#syncUrl').value.trim(),
+    key: $('#syncKey').value.trim(),
+    deviceName: 'sticky-todo',
+  });
+  $('#syncConnect').addEventListener('click', async () => {
+    syncMsg('Connecting…');
+    const r = await act('syncConnect', syncArgs());
+    syncMsg(r?.error ? r.error : `Connected. Synced ${r?.sync?.upserted ?? 0} session(s).`, !!r?.error);
+  });
+  $('#syncNow').addEventListener('click', async () => {
+    syncMsg('Syncing…');
+    const r = await act('syncNow');
+    syncMsg(r?.error ? r.error : `Synced (${r?.pulled ?? 0} sessions on server).`, !!r?.error);
+  });
+  $('#syncHeatmap').addEventListener('click', () => act('syncOpenDashboard'));
+  $('#syncLogout').addEventListener('click', async () => {
+    await act('syncLogout');
+    $('#syncKey').value = '';
+    syncMsg('Disconnected. Local data kept.');
+  });
 })();
 
 function renderSettingsValues() {
   for (const [key, c] of Object.entries(steps)) c.set(S.settings[key]);
   for (const box of document.querySelectorAll('#settingsPanel input[type=checkbox]')) box.checked = !!S.settings[box.dataset.key];
+  const url = $('#syncUrl');
+  if (url && document.activeElement !== url) url.value = S.settings.syncServerUrl || 'http://datascience-box.taild8e2dd.ts.net:8099';
+  const key = $('#syncKey');
+  if (key && document.activeElement !== key) key.value = S.settings.syncKey || '';
+  const st = $('#syncStatus');
+  if (st && document.activeElement?.id !== 'syncKey') {
+    if (S.settings.syncKey) {
+      const when = S.settings.lastSyncAt ? new Date(S.settings.lastSyncAt).toLocaleString() : 'never';
+      st.textContent = `Connected. Last sync: ${when}.`;
+      st.style.color = '';
+    } else if (!st.textContent || st.textContent.startsWith('Connected')) {
+      st.textContent = 'Not connected. Logs appear on the Study Tracker heatmap once connected.';
+      st.style.color = '';
+    }
+  }
 }
 
 $('#settingsBtn').addEventListener('click', (e) => {

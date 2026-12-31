@@ -20,6 +20,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (pending) { pe
 function render() {
   if (!S) return;
   renderStats();
+  renderSyncBar();
   renderCalendar();
   renderBreakdown();
   renderDay();
@@ -27,6 +28,18 @@ function render() {
 }
 
 const sum = (list) => list.reduce((n, s) => n + s.seconds, 0);
+
+function renderSyncBar() {
+  const bar = $('#syncbar');
+  if (!bar) return;
+  const connected = !!S.settings.syncKey;
+  const when = S.settings.lastSyncAt ? new Date(S.settings.lastSyncAt).toLocaleString() : 'never';
+  bar.innerHTML = `<span class="faint">${connected ? `Study Tracker connected · last sync ${esc(when)}` : 'Study Tracker not connected (set API key in the Study tab settings to update the server heatmap)'}</span>
+    <span class="spacer"></span>
+    ${connected ? '<button class="link" id="openHeatmap">GitHub-style heatmap ↗</button>' : ''}`;
+  const btn = $('#openHeatmap');
+  if (btn) btn.addEventListener('click', () => act('syncOpenDashboard'));
+}
 
 // ---------------------------------------------------------------- stats
 

@@ -15,6 +15,11 @@ const DEFAULT_SETTINGS = {
   lastSubjectId: null,
   openAtLogin: undefined, // set on first packaged run
   bounds: null,
+  // Study Tracker backend (optional)
+  syncServerUrl: '',
+  syncKey: '',
+  syncDeviceName: 'sticky-todo',
+  lastSyncAt: null,
 };
 
 class Store {
